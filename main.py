@@ -33,7 +33,7 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 
 GEMINI_MODEL = "gemini-3.6-flash"
 # FIX 1: Đổi model Groq, model cũ đã bị deprecate
-GROQ_MODEL = "llama-3.1-8b-instant"
+GROQ_MODEL = "llama-3.3-70b-versatile"
 
 def is_real_key(key: str) -> bool:
     return bool(key) and not key.startswith("YOUR_")
