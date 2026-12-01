@@ -9,75 +9,94 @@ body{background:#0f0a1a;color:white;font-family:sans-serif;margin:0;padding:10px
 .card{background:#1e1430;border:1px solid #6c3483;border-radius:15px;padding:15px;margin-bottom:10px}
 .tab-btn{flex:1;padding:12px;border:none;border-radius:10px;font-size:16px;cursor:pointer;background:#333;color:white}
 .tab-btn.active{background:#6c3483}
-#live{width:100%;height:220px;background:#000;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#888}
 #w-reply{color:#d8b4e8;min-height:50px;background:#2a1a3a;padding:10px;border-radius:10px}
 input{width:78%;padding:12px;border-radius:10px;border:none;background:#2a2a2a;color:white}
 .send-btn{width:18%;padding:12px;border:none;border-radius:10px;background:#6c3483;color:white}
 .mic-btn{width:150px;height:150px;border-radius:50%;background:#e74c3c;color:white;font-size:50px;border:5px solid #ff8a8a;cursor:pointer}
+#hyperbeam-frame{width:100%;height:380px;border:none;border-radius:10px;background:#000}
 </style>
 </head>
 <body>
 
 <div class="card">
-  <h2 style="margin:0">🎮 W - Phòng Chỉ Huy</h2>
-  <p style="color:#aaa;margin:5px 0">Ông là Commander. W là kíp lái.</p>
-  <div id="live">📺 LIVE - Màn hình game của W<br>(Mở link Colab 6080 ở đây sau)</div>
+<h2 style="margin:0">🎮 W - Phòng Chỉ Huy</h2>
+<p style="color:#aaa;margin:5px 0">Ông là Commander. W là kíp lái.</p>
+
+<!-- Ô DÁN LINK HYPERBEAM -->
+<div style="display:flex;gap:5px;margin-bottom:10px">
+<input id="hb-input" placeholder="https://hyperbeam.com/i/kiyN5QVB" style="width:70%">
+<button onclick="loadHB()" style="width:28%;padding:12px;border:none;border-radius:10px;background:#2ecc71;color:white">Mở Màn Hình</button>
+</div>
+
+<!-- MÀN HÌNH HYPERBEAM -->
+<iframe id="hyperbeam-frame" src="" allow="autoplay; microphone; camera; clipboard-write"></iframe>
+<p style="color:#777;font-size:12px;margin:5px 0">Trên là màn hình Chrome chung. Ông là tay, W là miệng. Ông nhắn ở dưới, rồi tự bấm ở trên.</p>
 </div>
 
 <div class="card">
-  <div style="display:flex;gap:10px">
-    <button class="tab-btn active" id="tab-chat" onclick="showTab('chat')">💬 Nhắn Tin</button>
-    <button class="tab-btn" id="tab-voice" onclick="showTab('voice')">🎤 Nói</button>
-  </div>
+<div style="display:flex;gap:10px">
+<button class="tab-btn active" id="tab-chat" onclick="showTab('chat')">💬 Nhắn Tin</button>
+<button class="tab-btn" id="tab-voice" onclick="showTab('voice')">🎤 Nói</button>
+</div>
 
-  <!-- CHẾ ĐỘ 1: NHẮN TIN -->
-  <div id="panel-chat" style="margin-top:15px">
-    <div style="display:flex;gap:5px">
-      <input id="msg-input" placeholder="Nhắn cho W... vd: W, tiến lên đi" onkeydown="if(event.key==='Enter') sendText()">
-      <button class="send-btn" onclick="sendText()">Gửi</button>
-    </div>
-    <p style="color:#777;font-size:13px">Gõ rồi bấm Gửi, hoặc bấm Enter. W sẽ trả lời ở dưới.</p>
-  </div>
+<!-- CHẾ ĐỘ 1: NHẮN TIN -->
+<div id="panel-chat" style="margin-top:15px">
+<div style="display:flex;gap:5px">
+<input id="msg-input" placeholder="Nhắn cho W... vd: W, mở youtube.com đi" onkeydown="if(event.key==='Enter') sendText()">
+<button class="send-btn" onclick="sendText()">Gửi</button>
+</div>
+<p style="color:#777;font-size:13px">Gõ rồi bấm Gửi, hoặc bấm Enter. W sẽ trả lời ở dưới.</p>
+</div>
 
-  <!-- CHẾ ĐỘ 2: NÓI -->
-  <div id="panel-voice" style="margin-top:15px;display:none;text-align:center">
-    <button class="mic-btn" id="btn-voice" onclick="startVoice()">🎤</button>
-    <p id="voice-text" style="color:#aaa">Bấm mic rồi nói: "W, bắn đi" / "W, núp đi"</p>
-    <p style="color:#777;font-size:13px">Dùng Chrome trên điện thoại để mic chạy tốt nhất, nhớ bấm Cho phép Microphone.</p>
-  </div>
+<!-- CHẾ ĐỘ 2: NÓI -->
+<div id="panel-voice" style="margin-top:15px;display:none;text-align:center">
+<button class="mic-btn" id="btn-voice" onclick="startVoice()">🎤</button>
+<p id="voice-text" style="color:#aaa">Bấm mic rồi nói: "W, mở youtube đi"</p>
+<p style="color:#777;font-size:13px">Dùng Chrome trên điện thoại để mic chạy tốt nhất, nhớ bấm Cho phép Microphone.</p>
+</div>
 
-  <div style="margin-top:15px">
-    <b>W đang nghĩ:</b>
-    <div id="w-reply">*looks down* ...E-em đang nghe ông...</div>
-  </div>
+<div style="margin-top:15px">
+<b>W đang nghĩ:</b>
+<div id="w-reply">*looks down* ...E-em đang nghe ông...</div>
+</div>
 </div>
 
 <div class="card" style="display:flex;gap:10px">
-  <button onclick="quickCmd('Tiến lên đi')" style="flex:1;padding:10px;border-radius:10px;background:#2ecc71;border:none;color:white">🚀 Tiến</button>
-  <button onclick="quickCmd('Bắn đi')" style="flex:1;padding:10px;border-radius:10px;background:#e74c3c;border:none;color:white">🎯 Bắn</button>
-  <button onclick="quickCmd('Núp đi, nguy hiểm quá')" style="flex:1;padding:10px;border-radius:10px;background:#f1c40f;border:none;color:black">🛡️ Núp</button>
+<button onclick="quickCmd('Tiến lên đi')" style="flex:1;padding:10px;border-radius:10px;background:#2ecc71;border:none;color:white">🚀 Tiến</button>
+<button onclick="quickCmd('Bắn đi')" style="flex:1;padding:10px;border-radius:10px;background:#e74c3c;border:none;color:white">🎯 Bắn</button>
+<button onclick="quickCmd('Núp đi, nguy hiểm quá')" style="flex:1;padding:10px;border-radius:10px;background:#f1c40f;border:none;color:black">🛡️ Núp</button>
 </div>
 
 <script>
+function loadHB(){
+  let link = document.getElementById('hb-input').value.trim();
+  if(!link) return alert('Ông dán link phòng Hyperbeam W-bot vào đã');
+  document.getElementById('hyperbeam-frame').src = link;
+  localStorage.setItem('hb_link', link);
+}
+window.onload = () => {
+  let saved = localStorage.getItem('hb_link');
+  if(saved){
+    document.getElementById('hb-input').value = saved;
+    document.getElementById('hyperbeam-frame').src = saved;
+  }
+}
 function showTab(mode){
   document.getElementById('panel-chat').style.display = mode==='chat' ? 'block' : 'none';
   document.getElementById('panel-voice').style.display = mode==='voice' ? 'block' : 'none';
   document.getElementById('tab-chat').classList.toggle('active', mode==='chat');
   document.getElementById('tab-voice').classList.toggle('active', mode==='voice');
 }
-
 async function askW(text){
   document.getElementById('w-reply').innerText = '...W đang suy nghĩ... *fidgets*';
   let res = await fetch('/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message: text})});
   let d = await res.json();
   document.getElementById('w-reply').innerText = d.reply;
-  // Tự đoán lệnh game từ câu nói
   let low = text.toLowerCase();
   if(low.includes('bắn')||low.includes('ban')) sendGame('fire');
   if(low.includes('núp')||low.includes('lùi')||low.includes('lui')) sendGame('hide');
   if(low.includes('tiến')||low.includes('đi')) sendGame('advance');
 }
-
 async function sendText(){
   let inp = document.getElementById('msg-input');
   let v = inp.value.trim();
@@ -85,13 +104,10 @@ async function sendText(){
   inp.value = '';
   askW(v);
 }
-
 function quickCmd(v){ askW(v); }
-
 async function sendGame(cmd){
   await fetch('/api/control', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({cmd: cmd})});
 }
-
 function startVoice(){
   let SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){ alert('Dùng Chrome để nói nhé, Safari không hỗ trợ mic'); return; }
