@@ -3,81 +3,114 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>W - Control Room</title>
+<title>W - Phòng Chỉ Huy</title>
 <style>
-*{box-sizing:border-box}
-body{background:#0f0f14;color:#eee;font-family:sans-serif;margin:0;padding:12px}
-h2{margin:4px 0 12px}
-.card{background:#1a1a22;border:1px solid #333;border-radius:14px;padding:12px;margin-bottom:12px}
-#game{height:220px;background:#1e2a1e;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:40px;position:relative;overflow:hidden}
-#game small{position:absolute;top:8px;left:10px;background:#ff2d55;padding:3px 8px;border-radius:20px;font-size:11px}
-#w-think{color:#d8b4e8;min-height:60px}
-.bar{height:10px;background:#333;border-radius:10px;overflow:hidden;margin:4px 0 10px}
-.bar div{height:100%;background:#a55eea}
-.bar.hp div{background:#ff4757}
-.bar.hunger div{background:#ffa502}
-button{padding:10px;border:none;border-radius:10px;font-weight:bold;cursor:pointer}
-.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#btn-pause{background:#f1c40f}
-#btn-talk{background:#6c3483;color:white}
-#btn-take{background:#3498db;color:white}
-#btn-kill{background:#e74c3c;color:white}
-input{width:100%;padding:10px;border-radius:10px;background:#222;border:1px solid #444;color:white;margin-top:10px}
-#log{font-size:13px;max-height:120px;overflow:auto}
+body{background:#0f0a1a;color:white;font-family:sans-serif;margin:0;padding:10px}
+.card{background:#1e1430;border:1px solid #6c3483;border-radius:15px;padding:15px;margin-bottom:10px}
+.tab-btn{flex:1;padding:12px;border:none;border-radius:10px;font-size:16px;cursor:pointer;background:#333;color:white}
+.tab-btn.active{background:#6c3483}
+#live{width:100%;height:220px;background:#000;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#888}
+#w-reply{color:#d8b4e8;min-height:50px;background:#2a1a3a;padding:10px;border-radius:10px}
+input{width:78%;padding:12px;border-radius:10px;border:none;background:#2a2a2a;color:white}
+.send-btn{width:18%;padding:12px;border:none;border-radius:10px;background:#6c3483;color:white}
+.mic-btn{width:150px;height:150px;border-radius:50%;background:#e74c3c;color:white;font-size:50px;border:5px solid #ff8a8a;cursor:pointer}
 </style>
 </head>
 <body>
-<h2>🎮 W - Control Room <span id="status" style="font-size:13px;color:#2ecc71">● ONLINE</span></h2>
 
 <div class="card">
-<div id="game"><small>● LIVE - MINECRAFT SIM</small><div id="game-emoji">🌲 🏃‍♀️💨 🌲</div></div>
-<p style="font-size:12px;color:#aaa">Màn hình giả lập - Sau này thay bằng stream thật từ máy ảo</p>
+  <h2 style="margin:0">🎮 W - Phòng Chỉ Huy</h2>
+  <p style="color:#aaa;margin:5px 0">Ông là Commander. W là kíp lái.</p>
+  <div id="live">📺 LIVE - Màn hình game của W<br>(Mở link Colab 6080 ở đây sau)</div>
 </div>
 
 <div class="card">
-<b>W đang nghĩ gì:</b>
-<div id="w-think">*looks down* ...S-sorry... E-em đang đợi lệnh... *fidgets*</div>
-<p><b>HP:</b> <span id="hp-text">75/100</span></p><div class="bar hp"><div id="hp-bar" style="width:75%"></div></div>
-<p><b>Đói:</b> <span id="hunger-text">40/100</span></p><div class="bar hunger"><div id="hunger-bar" style="width:40%"></div></div>
-<p><b>Thân thiết:</b> <span id="love-text">60/100</span></p><div class="bar"><div id="love-bar" style="width:60%"></div></div>
+  <div style="display:flex;gap:10px">
+    <button class="tab-btn active" id="tab-chat" onclick="showTab('chat')">💬 Nhắn Tin</button>
+    <button class="tab-btn" id="tab-voice" onclick="showTab('voice')">🎤 Nói</button>
+  </div>
+
+  <!-- CHẾ ĐỘ 1: NHẮN TIN -->
+  <div id="panel-chat" style="margin-top:15px">
+    <div style="display:flex;gap:5px">
+      <input id="msg-input" placeholder="Nhắn cho W... vd: W, tiến lên đi" onkeydown="if(event.key==='Enter') sendText()">
+      <button class="send-btn" onclick="sendText()">Gửi</button>
+    </div>
+    <p style="color:#777;font-size:13px">Gõ rồi bấm Gửi, hoặc bấm Enter. W sẽ trả lời ở dưới.</p>
+  </div>
+
+  <!-- CHẾ ĐỘ 2: NÓI -->
+  <div id="panel-voice" style="margin-top:15px;display:none;text-align:center">
+    <button class="mic-btn" id="btn-voice" onclick="startVoice()">🎤</button>
+    <p id="voice-text" style="color:#aaa">Bấm mic rồi nói: "W, bắn đi" / "W, núp đi"</p>
+    <p style="color:#777;font-size:13px">Dùng Chrome trên điện thoại để mic chạy tốt nhất, nhớ bấm Cho phép Microphone.</p>
+  </div>
+
+  <div style="margin-top:15px">
+    <b>W đang nghĩ:</b>
+    <div id="w-reply">*looks down* ...E-em đang nghe ông...</div>
+  </div>
 </div>
 
-<div class="card">
-<div class="btn-row">
-<button id="btn-pause" onclick="sendCmd('pause')">⏸ PAUSE</button>
-<button id="btn-take" onclick="sendCmd('take')">🎮 CƯỚP ĐIỀU KHIỂN</button>
-<button id="btn-talk" onclick="sendCmd('talk')">💬 NÓI VỚI W</button>
-<button id="btn-kill" onclick="sendCmd('kill')">🛑 DỪNG KHẨN CẤP</button>
-</div>
-<input id="msg" placeholder="Gõ lệnh cho W: W, đừng đi vào hang...">
-<button onclick="talk()" style="width:100%;background:#6c3483;color:white;margin-top:8px">Gửi cho W</button>
-<div id="log" style="margin-top:10px"></div>
+<div class="card" style="display:flex;gap:10px">
+  <button onclick="quickCmd('Tiến lên đi')" style="flex:1;padding:10px;border-radius:10px;background:#2ecc71;border:none;color:white">🚀 Tiến</button>
+  <button onclick="quickCmd('Bắn đi')" style="flex:1;padding:10px;border-radius:10px;background:#e74c3c;border:none;color:white">🎯 Bắn</button>
+  <button onclick="quickCmd('Núp đi, nguy hiểm quá')" style="flex:1;padding:10px;border-radius:10px;background:#f1c40f;border:none;color:black">🛡️ Núp</button>
 </div>
 
 <script>
-let paused=false;
-async function sendCmd(cmd){
-  let res=await fetch('/api/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd:cmd})});
-  let d=await res.json();
-  document.getElementById('w-think').innerText=d.think;
-  document.getElementById('log').innerHTML+='<div>> '+cmd+' : '+d.think+'</div>';
-  if(cmd=='pause'){paused=!paused; document.getElementById('status').innerText=paused?'● PAUSED':'● ONLINE'; document.getElementById('game-emoji').innerText=paused?'🧍‍♀️ ⏸':'🌲 🏃‍♀️💨 🌲';}
-  if(cmd=='kill'){document.getElementById('status').innerText='● OFFLINE'; document.getElementById('status').style.color='red'; document.getElementById('game-emoji').innerText='💤 W đã ngủ...';}
+function showTab(mode){
+  document.getElementById('panel-chat').style.display = mode==='chat' ? 'block' : 'none';
+  document.getElementById('panel-voice').style.display = mode==='voice' ? 'block' : 'none';
+  document.getElementById('tab-chat').classList.toggle('active', mode==='chat');
+  document.getElementById('tab-voice').classList.toggle('active', mode==='voice');
 }
-async function talk(){
-  let msg=document.getElementById('msg').value; if(!msg) return;
-  document.getElementById('msg').value='';
-  let res=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,user_id:'boss'})});
-  let d=await res.json();
-  document.getElementById('w-think').innerText=d.reply;
-  document.getElementById('log').innerHTML+='<div><b>Bạn:</b> '+msg+'</div><div><b>W:</b> '+d.reply+'</div>';
+
+async function askW(text){
+  document.getElementById('w-reply').innerText = '...W đang suy nghĩ... *fidgets*';
+  let res = await fetch('/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message: text})});
+  let d = await res.json();
+  document.getElementById('w-reply').innerText = d.reply;
+  // Tự đoán lệnh game từ câu nói
+  let low = text.toLowerCase();
+  if(low.includes('bắn')||low.includes('ban')) sendGame('fire');
+  if(low.includes('núp')||low.includes('lùi')||low.includes('lui')) sendGame('hide');
+  if(low.includes('tiến')||low.includes('đi')) sendGame('advance');
 }
-setInterval(async()=>{
-  if(paused) return;
-  let r=await fetch('/api/status'); let s=await r.json();
-  document.getElementById('hp-text').innerText=s.hp+'/100';
-  document.getElementById('hp-bar').style.width=s.hp+'%';
-},3000);
+
+async function sendText(){
+  let inp = document.getElementById('msg-input');
+  let v = inp.value.trim();
+  if(!v) return;
+  inp.value = '';
+  askW(v);
+}
+
+function quickCmd(v){ askW(v); }
+
+async function sendGame(cmd){
+  await fetch('/api/control', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({cmd: cmd})});
+}
+
+function startVoice(){
+  let SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ alert('Dùng Chrome để nói nhé, Safari không hỗ trợ mic'); return; }
+  let rec = new SR();
+  rec.lang = 'vi-VN';
+  document.getElementById('voice-text').innerText = '...Đang nghe... Ông nói đi...';
+  document.getElementById('btn-voice').style.background = '#2ecc71';
+  rec.start();
+  rec.onresult = (e) => {
+    let said = e.results[0][0].transcript;
+    document.getElementById('voice-text').innerText = 'Ông vừa nói: "' + said + '"';
+    document.getElementById('btn-voice').style.background = '#e74c3c';
+    askW(said);
+  };
+  rec.onerror = () => {
+    document.getElementById('btn-voice').style.background = '#e74c3c';
+    document.getElementById('voice-text').innerText = 'Mic lỗi, bấm lại thử nhé';
+  };
+}
 </script>
 </body>
 </html>
