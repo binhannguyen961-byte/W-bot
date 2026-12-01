@@ -28,11 +28,30 @@ input{width:78%;padding:12px;border-radius:10px;border:none;background:#2a2a2a;c
 <input id="link-input" placeholder="Dán link bất kỳ: Youtube, Nhạc, Paint, Game..." style="width:70%">
 <button onclick="loadLink()" style="width:28%;padding:12px;border:none;border-radius:10px;background:#2ecc71;color:white">▶ Mở</button>
 </div>
-
-<!-- NÚT MỞ NHANH -->
+<!-- NÚT MỞ NHANH - BẢN NHÚNG ĐƯỢC -->
 <div style="display:flex;gap:5px;margin-bottom:10px">
-<button class="quick-link" style="background:#e74c3c" onclick="openQuick('https://www.youtube.com')">📺 Youtube</button>
-<button class="quick-link" style="background:#9b59b6" onclick="openQuick('https://open.spotify.com')">🎵 Nhạc</button>
+  <button class="quick-link" style="background:#e74c3c" onclick="openQuick('https://www.youtube.com/embed?listType=search&list=nhac+tre+hay')">📺 Youtube</button>
+  <button class="quick-link" style="background:#1DB954" onclick="openQuick('https://open.spotify.com/embed/playlist/37i9dQZF1DX4WYpdgoIcn6')">🎵 Nhạc</button>
+  <button class="quick-link" style="background:#3498db" onclick="openQuick('https://paint.js.org')">🎨 Vẽ</button>
+  
+</div>
+
+<!-- Ô TÌM NHẠC / VIDEO - Gõ tên bài hát là nó tự tìm -->
+<div style="display:flex;gap:5px;margin-bottom:10px">
+  <input id="search-input" placeholder="Gõ tên bài hát / video... vd: See Tình" style="width:70%">
+  <button onclick="searchYoutube()" style="width:28%;padding:12px;border:none;border-radius:10px;background:#e74c3c;color:white">🔍 Tìm</button>
+</div>
+
+<script>
+function searchYoutube(){
+  let q = document.getElementById('search-input').value.trim();
+  if(!q) return alert('Ông gõ tên bài hát đã');
+  let embed = 'https://www.youtube.com/embed?listType=search&list=' + encodeURIComponent(q);
+  document.getElementById('main-frame').src = embed;
+  document.getElementById('link-input').value = embed;
+  askW('W, ông đang tìm bài: ' + q + '. Ông gợi ý cho ông bài tiếp theo đi.');
+}
+</script>
 <button class="quick-link" style="background:#3498db" onclick="openQuick('https://paint.js.org')">🎨 Vẽ</button>
 <button class="quick-link" style="background:#f1c40f;color:black" onclick="openQuick('https://poki.com')">🎮 Game</button>
 </div>
@@ -73,8 +92,6 @@ input{width:78%;padding:12px;border-radius:10px;border:none;background:#2a2a2a;c
 <button onclick="quickCmd('Bắn đi')" style="flex:1;padding:10px;border-radius:10px;background:#e74c3c;border:none;color:white">🎯 Bắn</button>
 <button onclick="quickCmd('Núp đi, nguy hiểm quá')" style="flex:1;padding:10px;border-radius:10px;background:#f1c40f;border:none;color:black">🛡️ Núp</button>
 </div>
-
-<script>
 function convertYoutube(link){
   // Youtube thường chặn iframe, chuyển sang dạng embed để phát được
   if(link.includes('youtube.com/watch?v=') || link.includes('youtu.be/')){
@@ -154,6 +171,38 @@ function startVoice(){
     document.getElementById('voice-text').innerText = 'Mic lỗi, bấm lại thử nhé';
   };
 }
+</script>
+  <!-- GAME BẮN MÈO - CHƠI NGAY TRONG RENDER, KHÔNG BỊ CHẶN -->
+<div class="card" style="text-align:center">
+  <h3>🐱 Game Bắn Mèo - Ông với W cùng chơi</h3>
+  <p style="color:#aaa;font-size:13px">Ông bấm vào con mèo là được điểm. W nó sẽ đếm điểm cho ông.</p>
+  <div id="game-area" style="height:200px;background:#2a1a3a;border-radius:10px;position:relative;overflow:hidden">
+    <div id="cat" onclick="hitCat()" style="position:absolute;left:50%;top:50%;font-size:50px;cursor:pointer">🐱</div>
+  </div>
+  <p>Điểm: <b id="score" style="color:#f1c40f">0</b></p>
+  <button onclick="askW('W, ông được ' + document.getElementById('score').innerText + ' điểm bắn mèo rồi, ông thấy sao?')" style="padding:10px;border:none;border-radius:10px;background:#6c3483;color:white;width:100%">Khoe điểm với W</button>
+</div>
+
+<script>
+let score = 0;
+function hitCat(){
+  score++;
+  document.getElementById('score').innerText = score;
+  let cat = document.getElementById('cat');
+  cat.style.left = Math.random()*80 + '%';
+  cat.style.top = Math.random()*60 + '%';
+  if(score % 5 === 0){
+    askW('W, ông bắn được ' + score + ' con mèo rồi, khen ông đi');
+  }
+}
+// Con mèo tự chạy mỗi 1 giây
+setInterval(()=>{
+  let cat = document.getElementById('cat');
+  if(cat){
+    cat.style.left = Math.random()*80 + '%';
+    cat.style.top = Math.random()*60 + '%';
+  }
+}, 1000);
 </script>
 </body>
 </html>
