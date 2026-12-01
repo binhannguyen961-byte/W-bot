@@ -171,7 +171,7 @@ async def ai_chat(ctx, *, prompt: str = None):
 @ai_chat.error
 async def ai_chat_error(ctx, error):
     if isinstance(error, commands.CommandOnCooldown):
-        await ctx.send(f"💬 ...Wait a little... `{error.retry_after:.1f}s`... I'm still 
+        await ctx.send(f"💬 ...Wait a little... `{error.retry_after:.1f}s`...")
         # ================= 6. MUSIC - SOUNDCLOUD ONLY + AUTOPLAY + AUTO LEAVE =================
 music_queue = []
 is_playing = False
