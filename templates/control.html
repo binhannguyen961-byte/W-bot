@@ -15,338 +15,75 @@ input{width:78%;padding:12px;border-radius:10px;border:none;background:#2a2a2a;c
 .mic-btn{width:150px;height:150px;border-radius:50%;background:#e74c3c;color:white;font-size:50px;border:5px solid #ff8a8a;cursor:pointer}
 #main-frame{width:100%;height:420px;border:none;border-radius:10px;background:#000}
 .quick-link{flex:1;padding:10px;border-radius:10px;border:none;color:white;cursor:pointer}
-.tool{padding:10px 12px;border:none;border-radius:10px;color:white;font-size:14px;margin:3px;cursor:pointer}
-.tool.active{outline:3px solid yellow}
 </style>
 </head>
 <body>
-
 <div class="card">
 <h2 style="margin:0">🎮 W - Phòng Chỉ Huy</h2>
 <p style="color:#aaa;margin:5px 0">Ông là Commander. W là kíp lái. Ông là mắt - tai - tay của W.</p>
-
-<!-- Ô NHẬP LINK -->
 <div style="display:flex;gap:5px;margin-bottom:10px">
-<input id="link-input" placeholder="Dán link bất kỳ: Youtube, Nhạc, Paint, Game..." style="width:70%">
+<input id="link-input" placeholder="Dán link bất kỳ..." style="width:70%">
 <button onclick="loadLink()" style="width:28%;padding:12px;border:none;border-radius:10px;background:#2ecc71;color:white">▶ Mở</button>
 </div>
-
 <div style="display:flex;gap:5px;margin-bottom:10px">
 <button class="quick-link" style="background:#e74c3c" onclick="openQuick('https://www.youtube.com/embed?listType=search&list=nhac+tre+hay')">📺 Youtube</button>
-<button class="quick-link" style="background:#1DB954" onclick="openQuick('https://open.spotify.com/embed/playlist/37i9dQZF1DX4WYpdgoIcn6')">🎵 Nhạc</button>
+<button class="quick-link" style="background:#1DB954" onclick="window.open('/music','_blank')">🎵 Web Nhạc Riêng</button>
 <button class="quick-link" style="background:#3498db" onclick="openQuick('https://paint.js.org')">🎨 Vẽ</button>
-<button class="quick-link" style="background:#f1c40f;color:black" onclick="openQuick('https://poki.com')">🎮 Game Ngoài</button>
 </div>
-
-<div style="display:flex;gap:5px;margin-bottom:10px">
-<input id="search-input" placeholder="Gõ tên bài hát / video... vd: See Tình" style="width:70%">
-<button onclick="searchYoutube()" style="width:28%;padding:12px;border:none;border-radius:10px;background:#e74c3c;color:white">🔍 Tìm</button>
-</div>
-
 <iframe id="main-frame" src="https://paint.js.org" allow="autoplay; microphone; camera; clipboard-write; encrypted-media; fullscreen"></iframe>
-<p style="color:#777;font-size:12px;margin:5px 0">Trên là màn hình chung. Ông xem / nghe ở trên, rồi kể cho W ở dưới, W sẽ gợi ý tiếp.</p>
 </div>
 
-<!-- TAB: NHẮN / NÓI / GMOD -->
 <div class="card">
 <div style="display:flex;gap:10px">
 <button class="tab-btn active" id="tab-chat" onclick="showTab('chat')">💬 Nhắn Tin</button>
 <button class="tab-btn" id="tab-voice" onclick="showTab('voice')">🎤 Nói</button>
-<button class="tab-btn" id="tab-game" onclick="showTab('game')">🎮 Gmod 2.5D</button>
 </div>
-
 <div id="panel-chat" style="margin-top:15px">
 <div style="display:flex;gap:5px">
-<input id="msg-input" placeholder="Nhắn cho W... vd: W, ông đang nghe bài See Tình" onkeydown="if(event.key==='Enter') sendText()">
+<input id="msg-input" placeholder="Nhắn cho W..." onkeydown="if(event.key==='Enter') sendText()">
 <button class="send-btn" onclick="sendText()">Gửi</button>
 </div>
-<p style="color:#777;font-size:13px">Gõ rồi bấm Gửi, hoặc bấm Enter. W sẽ trả lời ở dưới.</p>
 </div>
-
 <div id="panel-voice" style="margin-top:15px;display:none;text-align:center">
 <button class="mic-btn" id="btn-voice" onclick="startVoice()">🎤</button>
-<p id="voice-text" style="color:#aaa">Bấm mic rồi nói: "W, mở youtube đi"</p>
-<p style="color:#777;font-size:13px">Dùng Chrome trên điện thoại để mic chạy tốt nhất, nhớ bấm Cho phép Microphone.</p>
+<p id="voice-text" style="color:#aaa">Bấm mic rồi nói</p>
 </div>
-
-<!-- GAME GMOD 2.5D - Ở CHUNG VỚI W -->
-<div id="panel-game" style="margin-top:15px;display:none;text-align:center">
-<h3 style="margin:5px">🔧 Gmod Sandbox 2.5D - Doom Style</h3>
-<p style="color:#aaa;font-size:13px">WASD đi | Chuột quay | Click bắn | Q/E/R/F để spawn | N Noclip</p>
-<canvas id="game" width="640" height="400" style="width:100%;border:2px solid #6c3483;border-radius:10px;background:#000"></canvas>
-<p>❤️ <b id="hp">100</b> | 👾 Quái: <b id="cnt">3</b> | 🧱 Tường: <b id="wallCnt">0</b> | 📦 Đồ: <b id="propCnt">0</b></p>
-<div>
-<button class="tool active" id="btn-wall" style="background:#e74c3c" onclick="setTool('wall')">🧱 Tường [Q]</button>
-<button class="tool" id="btn-enemy" style="background:#9b59b6" onclick="setTool('enemy')">👾 Quái [E]</button>
-<button class="tool" id="btn-barrel" style="background:#f39c12" onclick="setTool('barrel')">🛢️ Thùng [R]</button>
-<button class="tool" id="btn-health" style="background:#2ecc71" onclick="setTool('health')">❤️ Máu [F]</button>
-<button class="tool" id="btn-delete" style="background:#555" onclick="setTool('delete')">❌ Xóa [X]</button>
-<button class="tool" id="btn-noclip" style="background:#3498db" onclick="toggleNoclip()">👻 Noclip [N]</button>
-<button class="tool" style="background:#6c3483" onclick="clearAll()">🗑️ Xóa Hết</button>
-</div>
-<p style="color:#f1c40f">Đang chọn: <b id="curTool">🧱 Đặt Tường</b> - Bấm vào game để đặt đồ</p>
-<div>
-<button onclick="keys['w']=true;setTimeout(()=>keys['w']=false,200)" style="padding:12px;border:none;border-radius:10px">⬆️</button><br>
-<button onclick="keys['a']=true;setTimeout(()=>keys['a']=false,200)" style="padding:12px;border:none;border-radius:10px">⬅️</button>
-<button onclick="keys['s']=true;setTimeout(()=>keys['s']=false,200)" style="padding:12px;border:none;border-radius:10px">⬇️</button>
-<button onclick="keys['d']=true;setTimeout(()=>keys['d']=false,200)" style="padding:12px;border:none;border-radius:10px">➡️</button>
-<button onclick="useTool()" style="padding:12px;border:none;border-radius:10px;background:#e74c3c;color:white">🔫 DÙNG TOOL</button>
-</div>
-</div>
-
-<div style="margin-top:15px">
-<b>W đang nghĩ:</b>
-<div id="w-reply">*looks down* ...E-em đang nghe ông...</div>
-</div>
-</div>
-
-<div class="card" style="display:flex;gap:10px">
-<button onclick="quickCmd('Tiến lên đi')" style="flex:1;padding:10px;border-radius:10px;background:#2ecc71;border:none;color:white">🚀 Tiến</button>
-<button onclick="quickCmd('Bắn đi')" style="flex:1;padding:10px;border-radius:10px;background:#e74c3c;border:none;color:white">🎯 Bắn</button>
-<button onclick="quickCmd('Núp đi, nguy hiểm quá')" style="flex:1;padding:10px;border-radius:10px;background:#f1c40f;border:none;color:black">🛡️ Núp</button>
-</div>
-
-<!-- GAME BẮN MÈO -->
-<div class="card" style="text-align:center">
-<h3>🐱 Game Bắn Mèo</h3>
-<p style="color:#aaa;font-size:13px">Ông bấm vào con mèo là được điểm. W nó sẽ đếm điểm cho ông.</p>
-<div id="game-area" style="height:200px;background:#2a1a3a;border-radius:10px;position:relative;overflow:hidden">
-<div id="cat" onclick="hitCat()" style="position:absolute;left:50%;top:50%;font-size:50px;cursor:pointer">🐱</div>
-</div>
-<p>Điểm: <b id="score" style="color:#f1c40f">0</b></p>
-<button onclick="askW('W, ông được ' + document.getElementById('score').innerText + ' điểm bắn mèo rồi, ông thấy sao?')" style="padding:10px;border:none;border-radius:10px;background:#6c3483;color:white;width:100%">Khoe điểm với W</button>
+<div style="margin-top:15px"><b>W đang nghĩ:</b><div id="w-reply">*looks down* ...E-em đang nghe ông...</div></div>
 </div>
 
 <script>
-// ========== CHUNG: LINK / CHAT / VOICE ==========
 function convertYoutube(link){
-  if(link.includes('youtube.com/watch?v=') || link.includes('youtu.be/')){
-    let id='';
-    if(link.includes('v=')) id=link.split('v=')[1].split('&')[0];
-    else id=link.split('youtu.be/')[1].split('?')[0];
+  if(link.includes('youtube.com/watch?v=')||link.includes('youtu.be/')){
+    let id=link.includes('v=')?link.split('v=')[1].split('&')[0]:link.split('youtu.be/')[1].split('?')[0];
     return 'https://www.youtube.com/embed/'+id+'?autoplay=1';
-  }
-  return link;
+  } return link;
 }
 function loadLink(){
   let link=document.getElementById('link-input').value.trim();
-  if(!link) return alert('Ông dán link Youtube / Nhạc / Vẽ / Game vào đã');
+  if(!link) return alert('Dán link đã');
   if(!link.startsWith('http')) link='https://'+link;
-  let finalLink=convertYoutube(link);
-  document.getElementById('main-frame').src=finalLink;
-  localStorage.setItem('last_link',link);
-  askW('W, ông đang mở link này: '+link+'. Ông xem / nghe rồi, gợi ý cho ông xem / nghe gì tiếp theo đi.');
+  document.getElementById('main-frame').src=convertYoutube(link);
+  askW('W, ông đang mở link này: '+link+'. Gợi ý cho ông đi.');
 }
-function openQuick(link){
-  document.getElementById('link-input').value=link;
-  document.getElementById('main-frame').src=link;
-  localStorage.setItem('last_link',link);
-  askW('W, ông đang mở: '+link+'. Gợi ý cho ông đi.');
-}
-function searchYoutube(){
-  let q=document.getElementById('search-input').value.trim();
-  if(!q) return alert('Ông gõ tên bài hát đã');
-  let embed='https://www.youtube.com/embed?listType=search&list='+encodeURIComponent(q);
-  document.getElementById('main-frame').src=embed;
-  document.getElementById('link-input').value=embed;
-  askW('W, ông đang tìm bài: '+q+'. Gợi ý cho ông bài tiếp theo đi.');
-}
-window.onload=()=>{
-  let saved=localStorage.getItem('last_link');
-  if(saved){ document.getElementById('link-input').value=saved; document.getElementById('main-frame').src=convertYoutube(saved); }
-}
+function openQuick(link){ document.getElementById('main-frame').src=link; askW('W, ông đang mở: '+link+'. Gợi ý đi.'); }
 function showTab(mode){
   document.getElementById('panel-chat').style.display=mode==='chat'?'block':'none';
   document.getElementById('panel-voice').style.display=mode==='voice'?'block':'none';
-  document.getElementById('panel-game').style.display=mode==='game'?'block':'none';
   document.getElementById('tab-chat').classList.toggle('active',mode==='chat');
   document.getElementById('tab-voice').classList.toggle('active',mode==='voice');
-  document.getElementById('tab-game').classList.toggle('active',mode==='game');
 }
 async function askW(text){
   document.getElementById('w-reply').innerText='...W đang suy nghĩ... *fidgets*';
   let res=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});
-  let d=await res.json();
-  document.getElementById('w-reply').innerText=d.reply;
-  let low=text.toLowerCase();
-  if(low.includes('bắn')||low.includes('ban')) sendGame('fire');
-  if(low.includes('núp')||low.includes('lùi')||low.includes('lui')) sendGame('hide');
-  if(low.includes('tiến')||low.includes('đi')) sendGame('advance');
+  let d=await res.json(); document.getElementById('w-reply').innerText=d.reply;
 }
-async function sendText(){
-  let inp=document.getElementById('msg-input');
-  let v=inp.value.trim(); if(!v) return; inp.value=''; askW(v);
-}
-function quickCmd(v){ askW(v); }
-async function sendGame(cmd){ await fetch('/api/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd:cmd})}); }
+async function sendText(){ let inp=document.getElementById('msg-input'); let v=inp.value.trim(); if(!v) return; inp.value=''; askW(v); }
 function startVoice(){
   let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){ alert('Dùng Chrome để nói nhé, Safari không hỗ trợ mic'); return; }
-  let rec=new SR(); rec.lang='vi-VN';
-  document.getElementById('voice-text').innerText='...Đang nghe... Ông nói đi...';
-  document.getElementById('btn-voice').style.background='#2ecc71';
-  rec.start();
-  rec.onresult=(e)=>{
-    let said=e.results[0][0].transcript;
-    document.getElementById('voice-text').innerText='Ông vừa nói: "'+said+'"';
-    document.getElementById('btn-voice').style.background='#e74c3c';
-    askW(said);
-  };
-  rec.onerror=()=>{ document.getElementById('btn-voice').style.background='#e74c3c'; document.getElementById('voice-text').innerText='Mic lỗi, bấm lại thử nhé'; };
+  if(!SR) return alert('Dùng Chrome để nói nhé');
+  let rec=new SR(); rec.lang='vi-VN'; rec.start();
+  rec.onresult=(e)=>{ askW(e.results[0][0].transcript); };
 }
-
-// ========== GAME BẮN MÈO ==========
-let score=0;
-function hitCat(){
-  score++;
-  document.getElementById('score').innerText=score;
-  let cat=document.getElementById('cat');
-  cat.style.left=Math.random()*80+'%'; cat.style.top=Math.random()*60+'%';
-  if(score%5===0){ askW('W, ông bắn được '+score+' con mèo rồi, khen ông đi'); }
-}
-setInterval(()=>{
-  let cat=document.getElementById('cat');
-  if(cat){ cat.style.left=Math.random()*80+'%'; cat.style.top=Math.random()*60+'%'; }
-},1000);
-
-// ========== GMOD SANDBOX 2.5D ==========
-const canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
-const W=canvas.width, H=canvas.height;
-let MAP=[
- [1,1,1,1,1,1,1,1,1,1,1,1,1,1],
- [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
- [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
- [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
- [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
- [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
- [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
- [1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-];
-let player={x:2.5,y:2.5,angle:0,hp:100};
-let keys={}, tool='wall', noclip=false, shooting=0;
-let wallCount=0;
-let props=[];
-let enemies=[{x:5.5,y:5.5,alive:true},{x:8.5,y:3.5,alive:true},{x:10.5,y:5.5,alive:true}];
-
-function setTool(t){
-  tool=t;
-  document.querySelectorAll('.tool').forEach(b=>b.classList.remove('active'));
-  let map={wall:'btn-wall',enemy:'btn-enemy',barrel:'btn-barrel',health:'btn-health',delete:'btn-delete'};
-  if(map[t]) document.getElementById(map[t]).classList.add('active');
-  document.getElementById('curTool').innerText={wall:'🧱 Đặt Tường',enemy:'👾 Spawn Quái',barrel:'🛢️ Thùng Nổ',health:'❤️ Hộp Máu',delete:'❌ Xóa'}[t];
-}
-function toggleNoclip(){
-  noclip=!noclip;
-  document.getElementById('btn-noclip').innerText=noclip?'👻 Noclip: BẬT':'👻 Noclip [N]';
-  document.getElementById('btn-noclip').style.background=noclip?'#2ecc71':'#3498db';
-}
-function clearAll(){
-  props=[]; enemies=[];
-  for(let y=1;y<MAP.length-1;y++) for(let x=1;x<MAP[0].length-1;x++) MAP[y][x]=0;
-  wallCount=0; updateHUD();
-}
-function updateHUD(){
-  document.getElementById('cnt').innerText=enemies.filter(e=>e.alive).length;
-  document.getElementById('wallCnt').innerText=wallCount;
-  document.getElementById('propCnt').innerText=props.filter(p=>p.alive).length;
-  document.getElementById('hp').innerText=Math.floor(player.hp);
-}
-function useTool(){
-  shooting=12;
-  let tx=Math.floor(player.x+Math.cos(player.angle)*1.5);
-  let ty=Math.floor(player.y+Math.sin(player.angle)*1.5);
-  if(tx<0||ty<0||ty>=MAP.length||tx>=MAP[0].length) return;
-  if(tool==='wall'){ if(MAP[ty][tx]===0){ MAP[ty][tx]=1; wallCount++; } }
-  else if(tool==='delete'){
-    if(MAP[ty][tx]===1 && !(tx===0||ty===0||tx===MAP[0].length-1||ty===MAP.length-1)){ MAP[ty][tx]=0; wallCount=Math.max(0,wallCount-1); }
-    for(let p of props) if(Math.abs(p.x-(tx+0.5))<1 && Math.abs(p.y-(ty+0.5))<1) p.alive=false;
-    for(let e of enemies) if(Math.abs(e.x-(tx+0.5))<1 && Math.abs(e.y-(ty+0.5))<1) e.alive=false;
-  }
-  else if(tool==='enemy'){ enemies.push({x:tx+0.5,y:ty+0.5,alive:true}); }
-  else if(tool==='barrel'){ props.push({x:tx+0.5,y:ty+0.5,type:'barrel',alive:true}); }
-  else if(tool==='health'){ props.push({x:tx+0.5,y:ty+0.5,type:'health',alive:true}); }
-  updateHUD();
-}
-document.addEventListener('keydown',e=>{
-  let k=e.key.toLowerCase(); keys[k]=true;
-  if(k==='q') setTool('wall');
-  if(k==='e') setTool('enemy');
-  if(k==='r') setTool('barrel');
-  if(k==='f') setTool('health');
-  if(k==='x') setTool('delete');
-  if(k==='n') toggleNoclip();
-});
-document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-canvas.addEventListener('mousemove',e=>{
-  let r=canvas.getBoundingClientRect();
-  let mx=(e.clientX-r.left)/r.width-0.5;
-  player.angle+=mx*0.12;
-});
-canvas.addEventListener('click',useTool);
-
-function updateGmod(){
-  let sp=0.06, dx=0, dy=0;
-  if(keys['w']){dx+=Math.cos(player.angle)*sp;dy+=Math.sin(player.angle)*sp;}
-  if(keys['s']){dx-=Math.cos(player.angle)*sp;dy-=Math.sin(player.angle)*sp;}
-  if(keys['a']){dx+=Math.cos(player.angle-Math.PI/2)*sp;dy+=Math.sin(player.angle-Math.PI/2)*sp;}
-  if(keys['d']){dx+=Math.cos(player.angle+Math.PI/2)*sp;dy+=Math.sin(player.angle+Math.PI/2)*sp;}
-  let nx=player.x+dx, ny=player.y+dy;
-  if(noclip || MAP[Math.floor(ny)][Math.floor(nx)]!==1){ player.x=nx; player.y=ny; }
-  for(let en of enemies){
-    if(!en.alive) continue;
-    let ddx=player.x-en.x, ddy=player.y-en.y;
-    let d=Math.sqrt(ddx*ddx+ddy*ddy);
-    if(d>0.5 && d<8){ en.x+=ddx/d*0.012; en.y+=ddy/d*0.012; }
-    if(d<0.7){ player.hp-=0.4; updateHUD(); if(player.hp<=0){ alert('Ông chết rồi! Bấm F5 chơi lại'); location.reload(); } }
-  }
-  for(let p of props){
-    if(!p.alive) continue;
-    let d=Math.sqrt((p.x-player.x)**2+(p.y-player.y)**2);
-    if(d<0.6 && p.type==='health'){ p.alive=false; player.hp=Math.min(100,player.hp+30); updateHUD(); }
-  }
-}
-function renderGmod(){
-  ctx.fillStyle='#1a2a3a'; ctx.fillRect(0,0,W,H/2);
-  ctx.fillStyle='#4a3220'; ctx.fillRect(0,H/2,W,H/2);
-  for(let i=0;i<W;i++){
-    let ra=player.angle+(i/W-0.5)*1.1;
-    let dist=0, hit=false, rx=player.x, ry=player.y;
-    while(!hit && dist<20){
-      dist+=0.05; rx=player.x+Math.cos(ra)*dist; ry=player.y+Math.sin(ra)*dist;
-      if(MAP[Math.floor(ry)] && MAP[Math.floor(ry)][Math.floor(rx)]===1) hit=true;
-    }
-    dist*=Math.cos(ra-player.angle);
-    let wallH=H/(dist+0.001);
-    let shade=Math.max(0,255-dist*25);
-    ctx.fillStyle=`rgb(${shade},${shade*0.5},${shade*0.2})`;
-    ctx.fillRect(i,(H-wallH)/2,1,wallH);
-  }
-  let draws=[];
-  for(let en of enemies) if(en.alive) draws.push({x:en.x,y:en.y,emoji:'👾',size:0.7});
-  for(let p of props) if(p.alive) draws.push({x:p.x,y:p.y,emoji:p.type==='barrel'?'🛢️':'❤️',size:0.5});
-  draws.sort((a,b)=> Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
-  for(let d of draws){
-    let dx=d.x-player.x, dy=d.y-player.y;
-    let dist=Math.hypot(dx,dy);
-    let ang=Math.atan2(dy,dx)-player.angle;
-    while(ang>Math.PI) ang-=Math.PI*2;
-    while(ang<-Math.PI) ang+=Math.PI*2;
-    if(Math.abs(ang)<0.55){
-      let sx=(ang/1.1+0.5)*W;
-      let size=H/(dist+0.001)*d.size;
-      ctx.font=size+'px Arial'; ctx.textAlign='center';
-      ctx.fillText(d.emoji, sx, H/2+size/2);
-    }
-  }
-  let gunEmoji={wall:'🧱',enemy:'👾',barrel:'🛢️',health:'❤️',delete:'❌'}[tool]||'🔫';
-  let bob=Math.sin(Date.now()/200)*3 - (shooting>0?15:0);
-  if(shooting>0) shooting--;
-  ctx.font='70px Arial'; ctx.textAlign='center';
-  ctx.fillText(gunEmoji, W/2, H-20+bob);
-  ctx.fillStyle='white'; ctx.font='20px Arial'; ctx.fillText('+',W/2,H/2);
-}
-function loopGmod(){ updateGmod(); renderGmod(); requestAnimationFrame(loopGmod); }
-updateHUD(); loopGmod();
 </script>
 </body>
 </html>
