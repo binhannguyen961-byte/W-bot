@@ -393,3 +393,7 @@ async def on_ready():
     print(f"✅ W is online: {bot.user.name} | Providers: {[p['name'] for p in providers]}")
     await bot.change_presence(activity=discord.Activity(type=discord.ActivityType.listening, name="!play + tên bài | SoundCloud"))
     bot.loop.create_task(check_empty_room())  # Bật đếm 15 phút phòng trống
+
+if __name__ == "__main__":
+    keep_alive()
+    bot.run(DISCORD_TOKEN)
