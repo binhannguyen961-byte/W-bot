@@ -192,8 +192,7 @@ async def ai_chat_error(ctx, error):
 @bot.event
 async def on_ready():
     print(f"✅ W is online: {bot.user.name} | Providers: {[p['name'] for p in providers]}")
-bot.change_presence(activity=discord.Activity(type=discord.ActivityType.listening, name="Ai...I....Aishitemasu"))
-
+    await bot.change_presence(activity=discord.Activity(type=discord.ActivityType.listening, name="!now listening to Snap out of it | artic monkeys"))
 if __name__ == "__main__":
     keep_alive()
     bot.run(DISCORD_TOKEN)
