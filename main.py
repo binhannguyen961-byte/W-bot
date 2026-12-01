@@ -206,12 +206,43 @@ async def ai_chat(ctx, *, prompt: str = None):
 async def ai_chat_error(ctx, error):
     if isinstance(error, commands.CommandOnCooldown):
         await ctx.send(f"💬 ...Wait a little... `{error.retry_after:.1f}s`... I'm still breathing...")
+from flask import Flask, request, jsonify, render_template
 
-# ================= 6. READY =================
-@bot.event
-async def on_ready():
-    print(f"✅ W is online: {bot.user.name} | Providers: {[p['name'] for p in providers]}")
+app = Flask(__name__)
 
-if __name__ == "__main__":
-    keep_alive()
-    bot.run(DISCORD_TOKEN)
+W_STATE = {"hp": 75, "hunger": 40, "love": 60, "paused": False, "alive": True}
+
+@app.route("/")
+def home():
+    return render_template("control.html")
+
+@app.route("/chat", methods=["POST"])
+def web_chat():
+    data = request.get_json() or {}
+    msg = data.get("message", "")
+    try:
+        reply, _ = generate_ai_reply(msg)
+    except Exception as e:
+        print(f"[WEB ERROR] {e}")
+        reply = "S-sorry... *looks down* E-em đang hơi mệt... Ông thử lại chút nữa nhé..."
+    return jsonify({"reply": reply})
+
+@app.route("/api/status")
+def status():
+    return jsonify(W_STATE)
+
+@app.route("/api/control", methods=["POST"])
+def control():
+    data = request.get_json() or {}
+    cmd = data.get("cmd", "")
+    if cmd == "pause":
+        W_STATE["paused"] = not W_STATE["paused"]
+        think = "*stops* ...O-okay... E-em đứng yên rồi... *looks down*" if W_STATE["paused"] else "*nods* ...E-em đi tiếp đây..."
+    elif cmd == "kill":
+        W_STATE["alive"] = False
+        think = "*yawns* ...O-okay... E-em đi ngủ đây... G-good night... *falls asleep*"
+    elif cmd == "take":
+        think = "*hands over controller* ...H-here... Ông chơi đi... E-em xem ông chơi..."
+    else:
+        think = "*looks up* ...D-dạ... Ông gọi em...?"
+    return jsonify({"think": think, "state": W_STATE})
