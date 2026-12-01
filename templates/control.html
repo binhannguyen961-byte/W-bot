@@ -13,24 +13,33 @@ body{background:#0f0a1a;color:white;font-family:sans-serif;margin:0;padding:10px
 input{width:78%;padding:12px;border-radius:10px;border:none;background:#2a2a2a;color:white}
 .send-btn{width:18%;padding:12px;border:none;border-radius:10px;background:#6c3483;color:white}
 .mic-btn{width:150px;height:150px;border-radius:50%;background:#e74c3c;color:white;font-size:50px;border:5px solid #ff8a8a;cursor:pointer}
-#hyperbeam-frame{width:100%;height:380px;border:none;border-radius:10px;background:#000}
+#main-frame{width:100%;height:420px;border:none;border-radius:10px;background:#000}
+.quick-link{flex:1;padding:10px;border-radius:10px;border:none;color:white;cursor:pointer}
 </style>
 </head>
 <body>
 
 <div class="card">
 <h2 style="margin:0">🎮 W - Phòng Chỉ Huy</h2>
-<p style="color:#aaa;margin:5px 0">Ông là Commander. W là kíp lái.</p>
+<p style="color:#aaa;margin:5px 0">Ông là Commander. W là kíp lái. Ông là mắt - tai - tay của W.</p>
 
-<!-- Ô DÁN LINK HYPERBEAM -->
+<!-- Ô NHẬP LINK ĐA NĂNG - PHÁT MỌI LINK -->
 <div style="display:flex;gap:5px;margin-bottom:10px">
-<input id="hb-input" placeholder="https://hyperbeam.com/i/kiyN5QVB" style="width:70%">
-<button onclick="loadHB()" style="width:28%;padding:12px;border:none;border-radius:10px;background:#2ecc71;color:white">Mở Màn Hình</button>
+<input id="link-input" placeholder="Dán link bất kỳ: Youtube, Nhạc, Paint, Game..." style="width:70%">
+<button onclick="loadLink()" style="width:28%;padding:12px;border:none;border-radius:10px;background:#2ecc71;color:white">▶ Mở</button>
 </div>
 
-<!-- MÀN HÌNH HYPERBEAM -->
-<iframe id="hyperbeam-frame" src="" allow="autoplay; microphone; camera; clipboard-write"></iframe>
-<p style="color:#777;font-size:12px;margin:5px 0">Trên là màn hình Chrome chung. Ông là tay, W là miệng. Ông nhắn ở dưới, rồi tự bấm ở trên.</p>
+<!-- NÚT MỞ NHANH -->
+<div style="display:flex;gap:5px;margin-bottom:10px">
+<button class="quick-link" style="background:#e74c3c" onclick="openQuick('https://www.youtube.com')">📺 Youtube</button>
+<button class="quick-link" style="background:#9b59b6" onclick="openQuick('https://open.spotify.com')">🎵 Nhạc</button>
+<button class="quick-link" style="background:#3498db" onclick="openQuick('https://paint.js.org')">🎨 Vẽ</button>
+<button class="quick-link" style="background:#f1c40f;color:black" onclick="openQuick('https://poki.com')">🎮 Game</button>
+</div>
+
+<!-- MÀN HÌNH CHUNG -->
+<iframe id="main-frame" src="https://paint.js.org" allow="autoplay; microphone; camera; clipboard-write; encrypted-media; fullscreen"></iframe>
+<p style="color:#777;font-size:12px;margin:5px 0">Trên là màn hình chung. Ông xem / nghe ở trên, rồi kể cho W ở dưới, W sẽ gợi ý tiếp.</p>
 </div>
 
 <div class="card">
@@ -39,16 +48,14 @@ input{width:78%;padding:12px;border-radius:10px;border:none;background:#2a2a2a;c
 <button class="tab-btn" id="tab-voice" onclick="showTab('voice')">🎤 Nói</button>
 </div>
 
-<!-- CHẾ ĐỘ 1: NHẮN TIN -->
 <div id="panel-chat" style="margin-top:15px">
 <div style="display:flex;gap:5px">
-<input id="msg-input" placeholder="Nhắn cho W... vd: W, mở youtube.com đi" onkeydown="if(event.key==='Enter') sendText()">
+<input id="msg-input" placeholder="Nhắn cho W... vd: W, ông đang nghe bài See Tình" onkeydown="if(event.key==='Enter') sendText()">
 <button class="send-btn" onclick="sendText()">Gửi</button>
 </div>
 <p style="color:#777;font-size:13px">Gõ rồi bấm Gửi, hoặc bấm Enter. W sẽ trả lời ở dưới.</p>
 </div>
 
-<!-- CHẾ ĐỘ 2: NÓI -->
 <div id="panel-voice" style="margin-top:15px;display:none;text-align:center">
 <button class="mic-btn" id="btn-voice" onclick="startVoice()">🎤</button>
 <p id="voice-text" style="color:#aaa">Bấm mic rồi nói: "W, mở youtube đi"</p>
@@ -68,17 +75,37 @@ input{width:78%;padding:12px;border-radius:10px;border:none;background:#2a2a2a;c
 </div>
 
 <script>
-function loadHB(){
-  let link = document.getElementById('hb-input').value.trim();
-  if(!link) return alert('Ông dán link phòng Hyperbeam W-bot vào đã');
-  document.getElementById('hyperbeam-frame').src = link;
-  localStorage.setItem('hb_link', link);
+function convertYoutube(link){
+  // Youtube thường chặn iframe, chuyển sang dạng embed để phát được
+  if(link.includes('youtube.com/watch?v=') || link.includes('youtu.be/')){
+    let id = '';
+    if(link.includes('v=')) id = link.split('v=')[1].split('&')[0];
+    else id = link.split('youtu.be/')[1].split('?')[0];
+    return 'https://www.youtube.com/embed/' + id + '?autoplay=1';
+  }
+  return link;
+}
+function loadLink(){
+  let link = document.getElementById('link-input').value.trim();
+  if(!link) return alert('Ông dán link Youtube / Nhạc / Vẽ / Game vào đã');
+  if(!link.startsWith('http')) link = 'https://' + link;
+  let finalLink = convertYoutube(link);
+  document.getElementById('main-frame').src = finalLink;
+  localStorage.setItem('last_link', link);
+  // TỰ ĐỘNG GỬI LINK CHO W - Để W biết ông đang mở gì
+  askW('W, ông đang mở link này: ' + link + '. Ông xem / nghe rồi, gợi ý cho ông xem / nghe gì tiếp theo đi.');
+}
+function openQuick(link){
+  document.getElementById('link-input').value = link;
+  document.getElementById('main-frame').src = link;
+  localStorage.setItem('last_link', link);
+  askW('W, ông đang mở: ' + link + '. Gợi ý cho ông đi.');
 }
 window.onload = () => {
-  let saved = localStorage.getItem('hb_link');
+  let saved = localStorage.getItem('last_link');
   if(saved){
-    document.getElementById('hb-input').value = saved;
-    document.getElementById('hyperbeam-frame').src = saved;
+    document.getElementById('link-input').value = saved;
+    document.getElementById('main-frame').src = convertYoutube(saved);
   }
 }
 function showTab(mode){
