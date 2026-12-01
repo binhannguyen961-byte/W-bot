@@ -274,7 +274,7 @@ async def play_next(ctx):
         source = await discord.FFmpegOpusAudio.from_probe(audio_url, method='fallback')
         voice.play(source, after=lambda e: asyncio.run_coroutine_threadsafe(play_next(ctx), bot.loop))
         tag = "🔁 Autoplay - " if item.get('auto') else "🎵"
-        await ctx.send(f"{tag} **W đang phát từ SoundCloud:**\n**{title}** - {uploader}\n*run run* ...Ông nghe đi, hay không...")
+        await ctx.send(f"{tag} **W đang phát từ SoundCloud:**\n**{title}** - {uploader}\n*run run* ... cậu nghe đi, hay không...")
     except Exception as e:
         print(f"[MUSIC ERROR] {e}")
         await ctx.send(f"S-sorry... Bài này SoundCloud nó lỗi rồi, W bỏ qua, qua bài tiếp... *looks down*")
@@ -327,9 +327,9 @@ async def check_empty_room():
 async def play_cmd(ctx, *, query: str = None):
     global empty_since
     if not query:
-        return await ctx.send("Ông gõ tên bài đi... Ví dụ: `!play See Tình`")
+        return await ctx.send("cậu gõ tên bài đi... Ví dụ: `!play See Tình`")
     if not ctx.author.voice:
-        return await ctx.send("Ông vào Voice Room trước đã, rồi gõ `!play` thì W mới vào hát được.")
+        return await ctx.send("cậu vào Voice Room trước đã, rồi gõ `!play` thì W mới vào phát được.")
     if not ctx.voice_client:
         await ctx.author.voice.channel.connect()
     empty_since = None  # Có người rồi, reset đếm
@@ -371,7 +371,7 @@ async def join_cmd(ctx):
         empty_since = None
         await ctx.send("W vào phòng rồi đây... *fidgets*")
     else:
-        await ctx.send("Ông vào Voice trước đã.")
+        await ctx.send("cậu vào Voice trước đã.")
 
 @bot.command(name='autoplay')
 async def autoplay_cmd(ctx, mode: str = None):
