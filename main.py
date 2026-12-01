@@ -171,13 +171,15 @@ async def ai_chat(ctx, *, prompt: str = None):
 @ai_chat.error
 async def ai_chat_error(ctx, error):
     if isinstance(error, commands.CommandOnCooldown):
-        await ctx.send(f"💬 ...Wait a little... `{error.retry_after:.1f}s`... I'm still breathing...")
-
-# ================= 6. MUSIC - SOUNDCLOUD ONLY =================
-# SoundCloud ít chặn bot hơn YouTube / Spotify nhiều, nên mình lấy nhạc từ đây thôi
+        await ctx.send(f"💬 ...Wait a little... `{error.retry_after:.1f}s`... I'm still 
+        # ================= 6. MUSIC - SOUNDCLOUD ONLY + AUTOPLAY + AUTO LEAVE =================
 music_queue = []
 is_playing = False
 current_title = ""
+autoplay_enabled = True  # Mặc định bật autoplay
+last_query = ""  # Để autoplay biết bài cuối là gì mà tìm bài tương tự
+empty_since = None  # Đếm thời gian phòng trống
+EMPTY_TIMEOUT = 15 * 60  # 15 phút = 900 giây
 
 YDL_OPTS = {
     'format': 'bestaudio/best',
@@ -193,7 +195,6 @@ def get_soundcloud_info(query: str):
         if 'soundcloud.com' in query:
             info = ydl.extract_info(query, download=False)
         elif 'youtube.com' in query or 'youtu.be' in query or 'spotify.com' in query:
-            # Ông lỡ dán link YouTube / Spotify, nó tự lấy tên bài rồi tìm lại trên SoundCloud
             try:
                 tmp = ydl.extract_info(query, download=False)
                 title = tmp.get('title', query)
@@ -201,21 +202,67 @@ def get_soundcloud_info(query: str):
                 title = query
             info = ydl.extract_info(f"scsearch:{title}", download=False)['entries'][0]
         else:
-            # Gõ tên bài -> Tìm trên SoundCloud
             info = ydl.extract_info(f"scsearch:{query}", download=False)['entries'][0]
         return info
 
+def get_autoplay_info(last_title: str):
+    """Autoplay: Tìm bài tương tự trên SoundCloud dựa trên bài vừa hát"""
+    with yt_dlp.YoutubeDL(YDL_OPTS) as ydl:
+        # Lấy tên ca sĩ / từ khóa từ bài cũ, tìm bài tương tự
+        # Ví dụ bài cũ là "See Tình - Hoàng Thùy Linh" -> tìm "Hoàng Thùy Linh" hoặc "See Tình remix"
+        keywords = last_title.split('-')[0].strip() if '-' in last_title else last_title
+        # Tìm 5 bài tương tự, lấy ngẫu nhiên 1 bài để không bị lặp
+        import random
+        search = f"scsearch:{keywords} remix"
+        result = ydl.extract_info(search, download=False)
+        entries = result.get('entries', [])
+        if not entries:
+            # Nếu không tìm được remix, tìm lại đúng tên bài
+            result = ydl.extract_info(f"scsearch:{keywords}", download=False)
+            entries = result.get('entries', [])
+        if entries:
+            # Lấy ngẫu nhiên trong 5 bài đầu, trừ bài vừa hát
+            candidates = [e for e in entries[:5] if e.get('title') != last_title]
+            if candidates:
+                return random.choice(candidates)
+            return entries[0]
+        return None
+
 async def play_next(ctx):
-    global is_playing, current_title
+    global is_playing, current_title, last_query
+    # Nếu hàng đợi hết mà autoplay đang bật -> Tự tìm bài tương tự hát tiếp
     if not music_queue:
-        is_playing = False
-        return
+        if autoplay_enabled and last_query and ctx.voice_client:
+            try:
+                loop = asyncio.get_event_loop()
+                info = await loop.run_in_executor(None, get_autoplay_info, current_title or last_query)
+                if info:
+                    # Thêm bài autoplay vào hàng đợi
+                    music_queue.append({'query': info.get('webpage_url', info.get('title', '')), 'auto': True, 'info': info})
+                    await ctx.send(f"🔁 **Autoplay:** Hết bài rồi, W tự tìm bài tương tự trên SoundCloud hát tiếp nhé... *fidgets*")
+                else:
+                    is_playing = False
+                    await ctx.send("...Hết nhạc rồi... W đợi ông gõ `!play` tiếp nhé... *looks down*")
+                    return
+            except Exception as e:
+                print(f"[AUTOPLAY ERROR] {e}")
+                is_playing = False
+                return
+        else:
+            is_playing = False
+            return
+
     is_playing = True
     item = music_queue.pop(0)
     query = item['query']
+    last_query = query
     try:
-        loop = asyncio.get_event_loop()
-        info = await loop.run_in_executor(None, get_soundcloud_info, query)
+        # Nếu là bài autoplay, nó đã có info sẵn, không cần tìm lại
+        if item.get('info'):
+            info = item['info']
+        else:
+            loop = asyncio.get_event_loop()
+            info = await loop.run_in_executor(None, get_soundcloud_info, query)
         audio_url = info['url']
         title = info.get('title', query)
         uploader = info.get('uploader', 'SoundCloud')
@@ -226,20 +273,66 @@ async def play_next(ctx):
             return
         source = await discord.FFmpegOpusAudio.from_probe(audio_url, method='fallback')
         voice.play(source, after=lambda e: asyncio.run_coroutine_threadsafe(play_next(ctx), bot.loop))
-        await ctx.send(f"🎵 **W đang phát từ SoundCloud:**\n**{title}** - {uploader}\n*run run* ...Ông nghe đi, hay không...")
+        tag = "🔁 Autoplay - " if item.get('auto') else "🎵"
+        await ctx.send(f"{tag} **W đang phát từ SoundCloud:**\n**{title}** - {uploader}\n*run run* ...Ông nghe đi, hay không...")
     except Exception as e:
         print(f"[MUSIC ERROR] {e}")
         await ctx.send(f"S-sorry... Bài này SoundCloud nó lỗi rồi, W bỏ qua, qua bài tiếp... *looks down*")
         await play_next(ctx)
 
+# ===== TỰ THOÁT SAU 15 PHÚT PHÒNG KHÔNG CÓ NGƯỜI =====
+async def check_empty_room():
+    """Chạy ngầm mỗi 30s, kiểm tra phòng có còn người không"""
+    global empty_since, is_playing
+    await bot.wait_until_ready()
+    while not bot.is_closed():
+        try:
+            for vc in bot.voice_clients:
+                # Đếm người trong phòng, trừ bot ra
+                members = [m for m in vc.channel.members if not m.bot]
+                if len(members) == 0:
+                    # Phòng trống, bắt đầu đếm
+                    if empty_since is None:
+                        empty_since = asyncio.get_event_loop().time()
+                        print(f"[AUTO LEAVE] Phòng {vc.channel.name} trống, bắt đầu đếm 15 phút...")
+                    else:
+                        elapsed = asyncio.get_event_loop().time() - empty_since
+                        # Còn 5 phút nữa là thoát, nhắc 1 lần
+                        if 600 < elapsed < 630:
+                            # Tìm kênh text để nhắc - lấy kênh đầu tiên W có quyền gửi
+                            for guild in bot.guilds:
+                                for ch in guild.text_channels:
+                                    try:
+                                        await ch.send("...Phòng không còn ai... 5 phút nữa W tự ra nhé... *looks down*")
+                                        break
+                                    except:
+                                        continue
+                                break
+                        if elapsed >= EMPTY_TIMEOUT:
+                            await vc.disconnect()
+                            music_queue.clear()
+                            is_playing = False
+                            empty_since = None
+                            print(f"[AUTO LEAVE] Đã tự thoát sau 15 phút phòng trống")
+                else:
+                    # Có người vào lại, reset đếm
+                    if empty_since is not None:
+                        print(f"[AUTO LEAVE] Có người vào lại, reset đếm")
+                    empty_since = None
+        except Exception as e:
+            print(f"[AUTO LEAVE ERROR] {e}")
+        await asyncio.sleep(30)  # Kiểm tra mỗi 30 giây
+
 @bot.command(name='play')
 async def play_cmd(ctx, *, query: str = None):
+    global empty_since
     if not query:
         return await ctx.send("Ông gõ tên bài đi... Ví dụ: `!play See Tình`")
     if not ctx.author.voice:
         return await ctx.send("Ông vào Voice Room trước đã, rồi gõ `!play` thì W mới vào hát được.")
     if not ctx.voice_client:
         await ctx.author.voice.channel.connect()
+    empty_since = None  # Có người rồi, reset đếm
     music_queue.append({'query': query})
     await ctx.send(f"✅ Đã thêm vào hàng đợi SoundCloud: **{query}**")
     if not ctx.voice_client.is_playing() and not is_playing:
@@ -255,7 +348,9 @@ async def skip_cmd(ctx):
 
 @bot.command(name='stop')
 async def stop_cmd(ctx):
+    global empty_since
     music_queue.clear()
+    empty_since = None
     if ctx.voice_client:
         await ctx.voice_client.disconnect()
         await ctx.send("🛑 ...W dừng hát, W ra khỏi phòng đây... *looks down*")
@@ -263,25 +358,38 @@ async def stop_cmd(ctx):
 @bot.command(name='queue')
 async def queue_cmd(ctx):
     if not music_queue:
-        await ctx.send(f"🎵 Đang phát: **{current_title}**\nHàng đợi đang trống, ông gõ `!play tên bài` đi.")
+        await ctx.send(f"🎵 Đang phát: **{current_title}**\nHàng đợi đang trống, ông gõ `!play tên bài` đi.\nAutoplay: {'BẬT' if autoplay_enabled else 'TẮT'}")
     else:
         text = "\n".join([f"{i+1}. {q['query']}" for i,q in enumerate(music_queue[:10])])
-        await ctx.send(f"🎵 **Đang phát:** {current_title}\n**Hàng đợi SoundCloud:**\n{text}")
+        await ctx.send(f"🎵 **Đang phát:** {current_title}\n**Hàng đợi SoundCloud:**\n{text}\nAutoplay: {'BẬT' if autoplay_enabled else 'TẮT'}")
 
 @bot.command(name='join')
 async def join_cmd(ctx):
+    global empty_since
     if ctx.author.voice:
         await ctx.author.voice.channel.connect()
+        empty_since = None
         await ctx.send("W vào phòng rồi đây... *fidgets*")
     else:
         await ctx.send("Ông vào Voice trước đã.")
 
+@bot.command(name='autoplay')
+async def autoplay_cmd(ctx, mode: str = None):
+    global autoplay_enabled
+    if mode is None:
+        await ctx.send(f"Autoplay đang {'BẬT' if autoplay_enabled else 'TẮT'}. Gõ `!autoplay on` để bật, `!autoplay off` để tắt.")
+        return
+    if mode.lower() in ['on', 'bật', 'bat']:
+        autoplay_enabled = True
+        await ctx.send("🔁 ...O-okay... Autoplay BẬT rồi. Hết bài W sẽ tự tìm bài tương tự hát tiếp...")
+    elif mode.lower() in ['off', 'tắt', 'tat']:
+        autoplay_enabled = False
+        await ctx.send("🔁 ...O-okay... Autoplay TẮT rồi. Hết bài W sẽ dừng, đợi ông gõ `!play`...")
+    else:
+        await ctx.send("Gõ `!autoplay on` hoặc `!autoplay off` thôi.")
 # ================= 7. READY =================
 @bot.event
 async def on_ready():
     print(f"✅ W is online: {bot.user.name} | Providers: {[p['name'] for p in providers]}")
     await bot.change_presence(activity=discord.Activity(type=discord.ActivityType.listening, name="!play + tên bài | SoundCloud"))
-
-if __name__ == "__main__":
-    keep_alive()
-    bot.run(DISCORD_TOKEN)
+    bot.loop.create_task(check_empty_room())  # Bật đếm 15 phút phòng trống
