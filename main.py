@@ -65,6 +65,56 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 GROQ_MODEL = "openai/gpt-oss-120b"
 
+# ================= GMAIL - CHỈ CHO JOHN, DÙNG APP PASSWORD =================
+import smtplib
+import imaplib
+import email
+from email.mime.text import MIMEText
+
+WRENA_GMAIL = os.getenv("WRENA_GMAIL", "")  # Email Wrena
+ALLOWED_GMAIL = os.getenv("ALLOWED_GMAIL", "").lower().strip()  # Email John
+GOOGLE_APP_PASSWORD = os.getenv("GOOGLE_APP_PASSWORD", "")  # App Password 16 chữ
+
+def is_allowed_gmail(addr: str) -> bool:
+    return bool(addr) and addr.lower().strip() == ALLOWED_GMAIL
+
+def gmail_send_to_john(subject: str, body: str) -> bool:
+    if not WRENA_GMAIL or not ALLOWED_GMAIL or not GOOGLE_APP_PASSWORD:
+        print("[GMAIL] Thieu env WRENA_GMAIL / ALLOWED_GMAIL / GOOGLE_APP_PASSWORD")
+        return False
+    try:
+        msg = MIMEText(body)
+        msg["to"] = ALLOWED_GMAIL
+        msg["from"] = WRENA_GMAIL
+        msg["subject"] = subject
+        server = smtplib.SMTP_SSL("smtp.gmail.com", 465)
+        server.login(WRENA_GMAIL, GOOGLE_APP_PASSWORD)
+        server.sendmail(WRENA_GMAIL, ALLOWED_GMAIL, msg.as_string())
+        server.quit()
+        return True
+    except Exception as e:
+        print(f"[GMAIL SEND ERROR] {e}")
+        return False
+
+def gmail_read_from_john(max_n=3):
+    # Chỉ đọc từ John, không đọc của ai khác
+    try:
+        mail = imaplib.IMAP4_SSL("imap.gmail.com")
+        mail.login(WRENA_GMAIL, GOOGLE_APP_PASSWORD)
+        mail.select("INBOX")
+        _, data = mail.search(None, f'FROM "{ALLOWED_GMAIL}"')
+        ids = data[0].split()[-max_n:]
+        out = []
+        for i in ids:
+            _, msg_data = mail.fetch(i, "(RFC822)")
+            m = email.message_from_bytes(msg_data[0][1])
+            out.append(f"From: {m['From']} | Subject: {m['Subject']}")
+        mail.logout()
+        return out
+    except Exception as e:
+        print(f"[GMAIL READ ERROR] {e}")
+        return []
+
 def is_real_key(key: str) -> bool:
     return bool(key) and not key.startswith("YOUR_")
 
@@ -214,53 +264,3 @@ async def on_ready():
 if __name__ == "__main__":
     keep_alive()
     bot.run(DISCORD_TOKEN)
-    
-# ================= GMAIL - CHỈ CHO JOHN, DÙNG APP PASSWORD =================
-import smtplib
-import imaplib
-import email
-from email.mime.text import MIMEText
-
-WRENA_GMAIL = os.getenv("WRENA_GMAIL", "")  # Email Wrena
-ALLOWED_GMAIL = os.getenv("ALLOWED_GMAIL", "").lower().strip()  # Email John
-GOOGLE_APP_PASSWORD = os.getenv("GOOGLE_APP_PASSWORD", "")  # App Password 16 chữ
-
-def is_allowed_gmail(addr: str) -> bool:
-    return bool(addr) and addr.lower().strip() == ALLOWED_GMAIL
-
-def gmail_send_to_john(subject: str, body: str) -> bool:
-    if not WRENA_GMAIL or not ALLOWED_GMAIL or not GOOGLE_APP_PASSWORD:
-        print("[GMAIL] Thieu env WRENA_GMAIL / ALLOWED_GMAIL / GOOGLE_APP_PASSWORD")
-        return False
-    try:
-        msg = MIMEText(body)
-        msg["to"] = ALLOWED_GMAIL
-        msg["from"] = WRENA_GMAIL
-        msg["subject"] = subject
-        server = smtplib.SMTP_SSL("smtp.gmail.com", 465)
-        server.login(WRENA_GMAIL, GOOGLE_APP_PASSWORD)
-        server.sendmail(WRENA_GMAIL, ALLOWED_GMAIL, msg.as_string())
-        server.quit()
-        return True
-    except Exception as e:
-        print(f"[GMAIL SEND ERROR] {e}")
-        return False
-
-def gmail_read_from_john(max_n=3):
-    # Chỉ đọc từ John, không đọc của ai khác
-    try:
-        mail = imaplib.IMAP4_SSL("imap.gmail.com")
-        mail.login(WRENA_GMAIL, GOOGLE_APP_PASSWORD)
-        mail.select("INBOX")
-        _, data = mail.search(None, f'FROM "{ALLOWED_GMAIL}"')
-        ids = data[0].split()[-max_n:]
-        out = []
-        for i in ids:
-            _, msg_data = mail.fetch(i, "(RFC822)")
-            m = email.message_from_bytes(msg_data[0][1])
-            out.append(f"From: {m['From']} | Subject: {m['Subject']}")
-        mail.logout()
-        return out
-    except Exception as e:
-        print(f"[GMAIL READ ERROR] {e}")
-        return []
