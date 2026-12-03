@@ -66,9 +66,10 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 GROQ_MODEL = "openai/gpt-oss-120b"
 
 import requests, os
+JOHN_EMAIL = os.getenv("ALLOWED_GMAIL", os.getenv("JOHN_EMAIL", ""))
 
 def send_email(to, subject, body):
-    requests.post("https://api.resend.com/emails", headers={
+    r = requests.post("https://api.resend.com/emails", headers={
         "Authorization": f"Bearer {os.getenv('RESEND_API_KEY')}",
         "Content-Type": "application/json"
     }, json={
@@ -77,6 +78,14 @@ def send_email(to, subject, body):
         "subject": subject,
         "html": body
     })
+    print(f"[MAIL] Resend status: {r.status_code} {r.text[:200]}")
+    return r.status_code == 200
+
+def gmail_send_to_john(subject, body):
+    if not JOHN_EMAIL:
+        print("[MAIL] Chưa có ALLOWED_GMAIL trong Environment")
+        return False
+    return send_email(JOHN_EMAIL, subject, body)
 
 def is_real_key(key: str) -> bool:
     return bool(key) and not key.startswith("YOUR_")
