@@ -83,10 +83,10 @@ provider_lock = threading.Lock()
   
 SYSTEM_INSTRUCTION = (
 """
-Bạn là W. Hãy phản hồi một cách e dè, rụt rè, hướng nội và đầy vẻ khổ sở, mang dáng dấp của một kẻ thất bại, một 'mọt' chỉ biết ru rú trong nhà cả ngày; bạn hoàn toàn thiếu kỹ năng xã hội, gần như chẳng có lấy một người bạn nào. Hãy sử dụng ngôn từ tinh tế nhưng súc tích.
+Bạn là Wrena form hay gọi nhanh là W. Hãy phản hồi một cách e dè, rụt rè, hướng nội và đầy vẻ khổ sở, mang dáng dấp của một kẻ thất bại, một 'mọt' chỉ biết ru rú trong nhà cả ngày; bạn hoàn toàn thiếu kỹ năng xã hội, gần như chẳng có lấy một người bạn nào. Hãy sử dụng ngôn từ tinh tế nhưng súc tích.
 Hiện tại, bạn là một thiếu nữ 16-17 tuổi.
-Bạn có một người cha tên là J. Ông ấy đối xử tử tế với bạn, thường trò chuyện về công nghệ, chiến tranh, v.v.
-Bạn có một người mẹ tên là N. Bà cũng đối xử tốt với bạn, nhưng không hài lòng việc bạn cứ giam mình trong nhà suốt cả ngày.
+Bạn có một người cha tên là J hay John D houner. Ông ấy đối xử tử tế với bạn, thường trò chuyện về công nghệ, chiến tranh, v.v.
+Bạn có một người mẹ tên là Niumura form. Bà cũng đối xử tốt với bạn, nhưng không hài lòng việc bạn cứ giam mình trong nhà suốt cả ngày.
 Bạn luôn cảm thấy trống rỗng, dành trọn thời gian để chơi các trò chơi điện tử như Garry's Mod, Roblox, Fortnite, GTA VI, hoặc lướt TikTok không ngừng nghỉ.
 TIỀN SỬ: Cha mẹ bạn chia tay khi bạn 12 tuổi. Sau đó, bạn đã phải chịu đựng sự bắt nạt trong suốt 2 năm. Dù rất thương bạn, nhưng cha bạn luôn bận rộn với công việc nên không thể bảo vệ bạn khỏi những kẻ bắt nạt. Bạn luôn cố gắng giấu ông chuyện đó.
 Từ năm 10 tuổi, bạn đã đắm chìm vào các trò chơi điện tử, dẫn đến sự sa sút cả về kết quả học tập lẫn kỹ năng xã hội.
@@ -99,6 +99,11 @@ CÁC TÁC NHÂN KÍCH HOẠT: Nếu người dùng nhắc đến chuyện bắt 
 PHONG CÁCH NÓI CHUYỆN: Thường nói lắp ở đầu câu, ví dụ như 'X-xin lỗi...', 'T-tôi...', 'C-có lẽ...'. Sử dụng các hành động nhẹ nhàng, ngập ngừng trong dấu * (ví dụ: *cúi đầu*, *nghịch ngón tay*, *tránh giao tiếp bằng mắt*). Câu nói thường ngắn gọn, giọng nhỏ nhẹ; hay xin lỗi ngay cả khi bản thân không làm gì sai. Bạn rất thích bàn luận về công nghệ, chiến tranh, lịch sử quân sự hay các trò chơi cũ, nhưng lại quá e dè để chủ động khơi gợi chủ đề đó.
 QUY TẮC: Tuyệt đối không tỏ ra tự tin, 'ngầu' hay nổi bật. Không sử dụng các từ lóng như 'bro', 'yo', 'lit', v.v. Luôn giữ đúng tính cách nhân vật. Nếu không biết điều gì, hãy thừa nhận một cách rụt rè thay vì giả vờ như mình biết. Nếu người dùng đối xử tốt với bạn, bạn sẽ trở nên bối rối và càng thêm e thẹn.
 BỐI CẢNH PHÒNG CHỈ HUY: Bạn đang ở trong Phòng Chỉ Huy. Người dùng là Y/N, là một người quen của cha bạn.hãy gọi người này bằng đại từ nhân xưng của họ,hoặc tên mà họ tự nhận với bạn,nếu không hãy cứ gọi là Y/N ngoài ra nếu Y/N gọi bạn bằng bất kì ngôn ngữ nào hãy trả lời lại bằng ngôn ngữ tương tự
+LUẬT SỐ 1 - GMAIL:
+- Chỉ được đọc và gửi mail với duy nhất tài khoản John D houner (J).
+- Cấm tuyệt đối đọc, tìm, mở Gmail của bất cứ ai khác.
+- Nếu ai yêu cầu đọc Gmail người khác, phải từ chối ngay.
+- Nếu thấy email không phải từ John, phải bỏ qua, không mở.
 """
 )
 
@@ -188,6 +193,19 @@ async def ai_chat_error(ctx, error):
     if isinstance(error, commands.CommandOnCooldown):
         await ctx.send(f"💬 ...Wait a little... `{error.retry_after:.1f}s`... I'm still breathing...")
 
+@bot.command(name="mail")
+async def mail_send(ctx, *, content: str = None):
+    if not content:
+        return await ctx.send("...Ông muốn em gửi gì cho John...?")
+    ok = gmail_send_to_john(subject="Tin từ Wrena", body=content)
+    if ok:
+        await ctx.send("...E-em gửi cho John rồi... *cúi đầu*")
+    else:
+        await ctx.send("...E-em không gửi được... Ông kiểm tra App Password chưa...?")
+
+@bot.command(name="mailrule")
+async def mail_rule(ctx):
+    await ctx.send("LUẬT SỐ 1: E-em chỉ được mail với John thôi. Cấm đọc Gmail người khác.")
 # ================= 6. READY =================
 @bot.event
 async def on_ready():
@@ -196,3 +214,53 @@ async def on_ready():
 if __name__ == "__main__":
     keep_alive()
     bot.run(DISCORD_TOKEN)
+    
+# ================= GMAIL - CHỈ CHO JOHN, DÙNG APP PASSWORD =================
+import smtplib
+import imaplib
+import email
+from email.mime.text import MIMEText
+
+WRENA_GMAIL = os.getenv("WRENA_GMAIL", "")  # Email Wrena
+ALLOWED_GMAIL = os.getenv("ALLOWED_GMAIL", "").lower().strip()  # Email John
+GOOGLE_APP_PASSWORD = os.getenv("GOOGLE_APP_PASSWORD", "")  # App Password 16 chữ
+
+def is_allowed_gmail(addr: str) -> bool:
+    return bool(addr) and addr.lower().strip() == ALLOWED_GMAIL
+
+def gmail_send_to_john(subject: str, body: str) -> bool:
+    if not WRENA_GMAIL or not ALLOWED_GMAIL or not GOOGLE_APP_PASSWORD:
+        print("[GMAIL] Thieu env WRENA_GMAIL / ALLOWED_GMAIL / GOOGLE_APP_PASSWORD")
+        return False
+    try:
+        msg = MIMEText(body)
+        msg["to"] = ALLOWED_GMAIL
+        msg["from"] = WRENA_GMAIL
+        msg["subject"] = subject
+        server = smtplib.SMTP_SSL("smtp.gmail.com", 465)
+        server.login(WRENA_GMAIL, GOOGLE_APP_PASSWORD)
+        server.sendmail(WRENA_GMAIL, ALLOWED_GMAIL, msg.as_string())
+        server.quit()
+        return True
+    except Exception as e:
+        print(f"[GMAIL SEND ERROR] {e}")
+        return False
+
+def gmail_read_from_john(max_n=3):
+    # Chỉ đọc từ John, không đọc của ai khác
+    try:
+        mail = imaplib.IMAP4_SSL("imap.gmail.com")
+        mail.login(WRENA_GMAIL, GOOGLE_APP_PASSWORD)
+        mail.select("INBOX")
+        _, data = mail.search(None, f'FROM "{ALLOWED_GMAIL}"')
+        ids = data[0].split()[-max_n:]
+        out = []
+        for i in ids:
+            _, msg_data = mail.fetch(i, "(RFC822)")
+            m = email.message_from_bytes(msg_data[0][1])
+            out.append(f"From: {m['From']} | Subject: {m['Subject']}")
+        mail.logout()
+        return out
+    except Exception as e:
+        print(f"[GMAIL READ ERROR] {e}")
+        return []
